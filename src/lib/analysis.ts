@@ -161,7 +161,13 @@ export function computeStats(
       for (const time of rx.schedule_times) {
         row.expected += 1;
         const status = logs.get(logKey(rx.id, date, time));
-        const bucket = status === "taken" || status === "delayed" || status === "missed" ? status : "unlogged";
+        // "Skipped" and "not available" both mean the dose was not taken.
+        const bucket =
+          status === "taken" || status === "delayed"
+            ? status
+            : status === "missed" || status === "skipped" || status === "not_available"
+              ? "missed"
+              : "unlogged";
         row[bucket] += 1;
         if (day) day[bucket] += 1;
       }

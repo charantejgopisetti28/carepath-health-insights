@@ -62,3 +62,27 @@ export function ageFrom(dob: string | null | undefined): number | null {
   if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age -= 1;
   return age;
 }
+
+/** Local time of day as HH:MM. */
+export function hhmm(d: Date): string {
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+export function minutesOf(time: string): number {
+  const [h, m] = time.split(":");
+  return Number(h ?? 0) * 60 + Number(m ?? 0);
+}
+
+/** The last full Monday-to-Sunday week before the given date. */
+export function lastCompletedWeek(today: string): { start: string; end: string } {
+  const d = new Date(`${today}T12:00:00`);
+  const sinceMonday = (d.getDay() + 6) % 7;
+  const start = addDays(today, -sinceMonday - 7);
+  return { start, end: addDays(start, 6) };
+}
+
+/** Value for a datetime-local input, in local time. */
+export function toLocalInput(iso: string): string {
+  const d = new Date(iso);
+  return `${toDateStr(d)}T${hhmm(d)}`;
+}

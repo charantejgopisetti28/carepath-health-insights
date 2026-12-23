@@ -1,6 +1,16 @@
 import type { MedicationLog, Prescription } from "./patient-data";
 
-export type DoseStatus = "taken" | "delayed" | "missed";
+export type DoseStatus = "taken" | "delayed" | "missed" | "skipped" | "not_available";
+const STATUSES: readonly string[] = ["taken", "delayed", "missed", "skipped", "not_available"];
+export function isDoseStatus(v: string | null | undefined): v is DoseStatus {
+  return v != null && STATUSES.includes(v);
+}
+export const FOOD_TIMING_LABEL: Record<string, string> = {
+  any: "",
+  before_food: "Before food",
+  after_food: "After food",
+  with_food: "With food",
+};
 
 export interface DueDose {
   key: string;
@@ -8,6 +18,7 @@ export interface DueDose {
   medication: string;
   dosage: string;
   instructions: string;
+  foodTiming: string;
   time: string;
   status: DoseStatus | null;
   logId: string | null;
@@ -22,13 +33,14 @@ export function dosesForDate(prescriptions: Prescription[], logs: MedicationLog[
     if (rx.end_date && date > rx.end_date) continue;
     for (const time of rx.schedule_times) {
       const log = logs.find((l) => l.prescription_id === rx.id && l.log_date === date && l.scheduled_time === time);
-      const status = log && (log.status === "taken" || log.status === "delayed" || log.status === "missed") ? log.status : null;
+      const status = log && isDoseStatus(log.status) ? log.status : null;
       out.push({
         key: `${rx.id}|${time}`,
         prescriptionId: rx.id,
         medication: rx.medication_name,
         dosage: rx.dosage,
         instructions: rx.instructions,
+        foodTiming: rx.food_timing,
         time,
         status,
         logId: log?.id ?? null,

@@ -59,7 +59,7 @@ const JSON_SCHEMA = {
 };
 
 /** The data sent to the model: no name, email or phone. */
-function buildModelInput(bundle: PatientBundle, stats: ReportStats) {
+export function buildModelInput(bundle: PatientBundle, stats: ReportStats) {
   const plan = activePlan(bundle);
   const p = bundle.patient;
   return {
@@ -91,18 +91,19 @@ function buildModelInput(bundle: PatientBundle, stats: ReportStats) {
             sleep_min_hours: plan.target_sleep_hours_min,
             steps_min_per_day: plan.target_steps_min,
           },
+          meal_times: { breakfast: plan.breakfast_time, lunch: plan.lunch_time, snack: plan.snack_time, dinner: plan.dinner_time },
         }
       : null,
     prescriptions: bundle.prescriptions
       .filter((r) => r.active)
-      .map((r) => ({ medication: r.medication_name, dosage: r.dosage, times: r.schedule_times, instructions: r.instructions })),
+      .map((r) => ({ medication: r.medication_name, dosage: r.dosage, frequency: r.frequency, times: r.schedule_times, food_timing: r.food_timing, instructions: r.instructions, start: r.start_date, end: r.end_date })),
     computed_statistics: stats,
     medication_entries: bundle.medicationLogs.map((l) => {
       const rx = bundle.prescriptions.find((r) => r.id === l.prescription_id);
       return { date: l.log_date, time: l.scheduled_time, medication: rx?.medication_name ?? "unknown", status: l.status, note: l.note };
     }),
     symptom_entries: bundle.symptomLogs.map((s) => ({ date: s.log_date, symptom: s.symptom, severity_1_to_10: s.severity, notes: s.notes })),
-    meal_entries: bundle.mealLogs.map((m) => ({ date: m.log_date, meal: m.meal_type, description: m.description, estimated_kcal: m.calories })),
+    meal_entries: bundle.mealLogs.map((m) => ({ date: m.log_date, meal: m.meal_type, description: m.description, estimated_kcal: m.calories, carbs_g: m.carbs_g, protein_g: m.protein_g, fat_g: m.fat_g, fiber_g: m.fiber_g, sugar_g: m.sugar_g, from_photo: m.source === "photo" })),
     measurements: bundle.measurements.map((m) => ({ at: m.measured_at, metric: m.metric, reading: formatReading(m), source: m.source })),
   };
 }
